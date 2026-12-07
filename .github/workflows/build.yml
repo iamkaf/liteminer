@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: build-${{ github.event.pull_request.number || github.ref }}
@@ -16,6 +17,7 @@ concurrency:
 
 jobs:
   build:
-    uses: iamkaf/multiloader-conventions/.github/workflows/mod-build.yml@c04ba0b9b350143f6074a3da4a470dbdefff07cc
+    uses: iamkaf/multiloader-conventions/.github/workflows/mod-build.yml@1857662711182b0303883bfc297076a11a0ffd4f
     with:
+      max-parallel: 20
       teakit-runner: wrapper
