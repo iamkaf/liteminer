@@ -22,8 +22,9 @@ dependencies {
         addProvider<MinimalExternalModuleDependency, ExternalModuleDependency>(opacRuntime, opacJar) { isTransitive = false }
         multiloader.catalogFor().findLibrary("opac-fcap-forge").ifPresent { addProvider<MinimalExternalModuleDependency, ExternalModuleDependency>(opacRuntime, it) { isTransitive = false } }
     }
-    multiloader.optionalProperty("dependencies.iris")?.let { irisVersion ->
-        compileOnly("maven.modrinth:iris:$irisVersion") {
+    // Iris has no catalog entry on lines it doesn't support.
+    if (multiloader.versionOrNull(multiloader.catalogFor(), "iris") != null) {
+        compileOnly(multiloader.catalogFor().findLibrary("iris").get()) {
             isTransitive = false
         }
     }

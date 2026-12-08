@@ -96,7 +96,7 @@ final class ModernLines {
                 .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
                 .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
                 .build();
-        // No Iris build targets 26.4 yet, so there is no Iris pipeline to assign.
+        IrisCompat.assignLinesPipeline(pipeline);
 
         // 26.4 dropped OitPipelineSet: a render setup picks its pipeline per OIT stage.
         Map<OitStage, RenderPipeline> oitPipelines = new EnumMap<>(OitStage.class);

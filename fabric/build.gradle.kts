@@ -33,9 +33,12 @@ dependencies {
             }
         }
     }
-    multiloader.optionalProperty("dependencies.iris")?.let { irisVersion ->
+    // Iris has no catalog entry on lines it doesn't support.
+    if (multiloader.versionOrNull(multiloader.catalogFor(), "iris") != null) {
         val irisConfiguration = if (multiloader.useUnobfuscatedMinecraft()) "compileOnly" else "modCompileOnly"
-        add(irisConfiguration, "maven.modrinth:iris:$irisVersion") {
+        addProvider<MinimalExternalModuleDependency, ExternalModuleDependency>(
+            irisConfiguration, multiloader.catalogFor().findLibrary("iris").get()
+        ) {
             isTransitive = false
         }
     }
