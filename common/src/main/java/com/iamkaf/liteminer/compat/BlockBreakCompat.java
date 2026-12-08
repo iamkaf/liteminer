@@ -25,7 +25,10 @@ import net.minecraft.world.level.storage.loot.LootParams;
 
 import java.util.Objects;
 
-/** Player block breaking: tool wear, drops, and experience. The calls changed in 1.19.4, 1.20, 1.21, and 1.21.11. */
+/**
+ * Player block breaking: tool wear, drops, and experience. The calls changed in 1.19.4, 1.20, 1.21, 1.21.11, and
+ * 26.4.
+ */
 public final class BlockBreakCompat {
     private BlockBreakCompat() {
     }
@@ -69,13 +72,13 @@ public final class BlockBreakCompat {
         }
 
         if (awardsExperienceSeparately()) {
-            spawnAfterBreak(state, level, dropPos, tool, false);
+            spawnAfterBreak(state, level, dropPos, tool, false, player);
             int xp = Services.PLATFORM.getBlockExperience(level, pos, state, level.getBlockEntity(pos), player, tool);
             if (xp > 0 && blockDropsEnabled(level)) {
                 ExperienceOrb.award(level, Vec3.atCenterOf(dropPos), xp);
             }
         } else {
-            spawnAfterBreak(state, level, dropPos, tool, true);
+            spawnAfterBreak(state, level, dropPos, tool, true, player);
         }
 
         for (var stack : state.getDrops(builder)) {
@@ -93,10 +96,12 @@ public final class BlockBreakCompat {
     }
 
     private static void spawnAfterBreak(BlockState state, ServerLevel level, BlockPos pos, ItemStack tool,
-            boolean dropExperience) {
-        //? if >=1.19.4 {
-        state.spawnAfterBreak(level, pos, tool, dropExperience);
-        //?} else {
+            boolean dropExperience, Player breaker) {
+        //? if >=26.4 {
+        state.spawnAfterBreak(level, pos, tool, dropExperience, breaker);
+        //?} else if >=1.19.4 {
+        /*state.spawnAfterBreak(level, pos, tool, dropExperience);
+        *///?} else {
         /*state.spawnAfterBreak(level, pos, tool);
         *///?}
     }

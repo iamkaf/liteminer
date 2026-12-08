@@ -161,8 +161,8 @@ public class OnBlockBreak {
 
             // pray that mojang doesn't add more ice, or I'll have to come back here
             // The comment above doesn't help me at all. What the heck, Kaf??? What does this do??? - Kaf, 2025-12-18
-            if (state.getBlock() instanceof IceBlock) {
-                IceCompat.meltIce(level, block, toolBeforeBreak);
+            if (state.getBlock() instanceof IceBlock ice) {
+                IceCompat.meltIce(level, block, ice, toolBeforeBreak);
             }
         }
 

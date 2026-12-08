@@ -4,19 +4,22 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.state.BlockState;
 //? if >=1.21.11 {
 import net.minecraft.world.attribute.EnvironmentAttributes;
 //?}
 //? if >=1.21 {
 import net.minecraft.tags.EnchantmentTags;
-import net.minecraft.world.level.block.IceBlock;
 //?} else {
 /*import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 *///?}
 
-/** Ice breaking. Silk Touch detection changed in 1.21, the evaporation check in 1.21.11, and melting in 26.3. */
+/**
+ * Ice breaking. Silk Touch detection changed in 1.21, the evaporation check in 1.21.11, melting in 26.3, and the
+ * melted state became per block in 26.4.
+ */
 public final class IceCompat {
     private IceCompat() {
     }
@@ -25,7 +28,7 @@ public final class IceCompat {
      * Applies what vanilla ice does after a player breaks it: melt into water over a solid or liquid block, or
      * disappear in dimensions where water evaporates. Silk Touch keeps the ice intact.
      */
-    public static void meltIce(Level level, BlockPos pos, ItemStack tool) {
+    public static void meltIce(Level level, BlockPos pos, IceBlock ice, ItemStack tool) {
         if (preventsMelting(tool)) {
             return;
         }
@@ -36,7 +39,7 @@ public final class IceCompat {
         }
 
         if (shouldMelt(level.getBlockState(pos.below()))) {
-            level.setBlockAndUpdate(pos, meltsInto());
+            level.setBlockAndUpdate(pos, meltsInto(ice));
         }
     }
 
@@ -70,10 +73,12 @@ public final class IceCompat {
         *///?}
     }
 
-    private static BlockState meltsInto() {
-        //? if >=1.21 {
-        return IceBlock.meltsInto();
-        //?} else {
+    private static BlockState meltsInto(IceBlock ice) {
+        //? if >=26.4 {
+        return ice.meltsInto();
+        //?} else if >=1.21 {
+        /*return IceBlock.meltsInto();
+        *///?} else {
         /*return Blocks.WATER.defaultBlockState();
         *///?}
     }

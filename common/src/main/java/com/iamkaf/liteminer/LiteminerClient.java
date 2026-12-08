@@ -23,7 +23,11 @@ import com.iamkaf.liteminer.networking.LiteminerNetwork;
 import com.iamkaf.liteminer.rendering.BlockHighlightRenderer;
 import com.iamkaf.liteminer.rendering.HUD;
 import com.iamkaf.liteminer.shapes.Cycler;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+//? if >=26.4 {
+import net.minecraft.commands.arguments.IntegerArgument;
+//?} else {
+/*import com.mojang.brigadier.arguments.IntegerArgumentType;
+*///?}
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.Commands;
@@ -127,10 +131,18 @@ public class LiteminerClient {
                                 .executes(context -> openConfigCommand()))
                         .then(Commands.literal("shape")
                                 .then(Commands.literal("set")
-                                        .then(Commands.argument("index", IntegerArgumentType.integer(0))
+                                        // From 26.4, commands accept only Minecraft's own argument types.
+                                        //? if >=26.4 {
+                                        .then(Commands.argument("index", IntegerArgument.integer(0))
+                                                .executes(context -> setShapeCommand(
+                                                        IntegerArgument.getInteger(context, "index")
+                                                )))))));
+                                        //?} else {
+                                        /*.then(Commands.argument("index", IntegerArgumentType.integer(0))
                                                 .executes(context -> setShapeCommand(
                                                         IntegerArgumentType.getInteger(context, "index")
                                                 )))))));
+                                        *///?}
     }
 
     public static void onPostTick() {

@@ -11,8 +11,23 @@ import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import org.joml.Vector3f;
-//? if >=26.3 {
+//? if >=26.4 {
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.CompareOp;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import net.minecraft.client.renderer.BindGroupLayouts;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.oit.OitStage;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import java.util.EnumMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+//?} else if >=26.3 {
+/*import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
@@ -21,7 +36,7 @@ import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.oit.OitPipelineSet;
-//?} else if >=26.2 {
+*///?} else if >=26.2 {
 /*import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
@@ -62,8 +77,47 @@ final class ModernLines {
     }
 
     private static RenderType createLinesTranslucentNoDepthTestRenderType() {
-        //? if >=26.3 {
+        //? if >=26.4 {
         // OIT passes supply their own color targets and depth state.
+        RenderPipeline.Snippet snippet = RenderPipeline.builder()
+                .withBindGroupLayout(BindGroupLayouts.GLOBALS)
+                .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+                .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                .withBindGroupLayout(BindGroupLayouts.FOG)
+                .withVertexShader("core/rendertype_lines")
+                .withFragmentShader("core/rendertype_lines")
+                .withCull(false)
+                .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH)
+                .withPrimitiveTopology(PrimitiveTopology.LINES)
+                .buildSnippet();
+
+        RenderPipeline pipeline = RenderPipeline.builder(snippet)
+                .withLocation("pipeline/lines_translucent_no_depth")
+                .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+                .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
+                .build();
+        // No Iris build targets 26.4 yet, so there is no Iris pipeline to assign.
+
+        // 26.4 dropped OitPipelineSet: a render setup picks its pipeline per OIT stage.
+        Map<OitStage, RenderPipeline> oitPipelines = new EnumMap<>(OitStage.class);
+        for (OitStage stage : OitStage.values()) {
+            RenderPipeline.Snippet stageSnippet = switch (stage) {
+                case DEPTH_BOUNDS -> RenderPipelines.OIT_DEPTH_BOUNDS_SNIPPET;
+                case TRANSMITTANCE -> RenderPipelines.OIT_TRANSMITTANCE_SNIPPET;
+                case ACCUMULATE -> RenderPipelines.OIT_ACCUMULATE_SNIPPET;
+            };
+            oitPipelines.put(stage, RenderPipeline.builder(snippet, stageSnippet)
+                    .withLocation("pipeline/oit_" + stage.name().toLowerCase(Locale.ROOT) + "_lines_translucent_no_depth")
+                    .withDepthStencilState(Optional.empty())
+                    .build());
+        }
+
+        RenderSetup setup = RenderSetup.builder(stage -> stage == null ? pipeline : oitPipelines.get(stage))
+                .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+                .createRenderSetup();
+        return RenderType.create("lines_translucent_no_depth_test", setup);
+        //?} else if >=26.3 {
+        /*// OIT passes supply their own color targets and depth state.
         RenderPipeline.Snippet snippet = RenderPipeline.builder()
                 .withBindGroupLayout(BindGroupLayouts.GLOBALS)
                 .withBindGroupLayout(BindGroupLayouts.PROJECTION)
@@ -90,7 +144,7 @@ final class ModernLines {
                         .build())
                 .createRenderSetup();
         return RenderType.create("lines_translucent_no_depth_test", setup);
-        //?} else if >=26.2 {
+        *///?} else if >=26.2 {
         /*RenderPipeline.Snippet snippet = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
                 .withVertexShader("core/rendertype_lines")
                 .withFragmentShader("core/rendertype_lines")
