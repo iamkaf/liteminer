@@ -1529,28 +1529,16 @@ const LITEMINER3_RANGES: Record<string, [number, number]> = {
   "Food Exhaustion Amount": [0, 1],
 };
 
-interface NodeFs {
-  readFileSync(path: string, encoding: "utf8"): string;
-  writeFileSync(path: string, data: string): void;
-}
-
-/** The runner hosts tests in Node, so its file system module is a built-in away. */
-const nodeFs = (globalThis as unknown as { process: { getBuiltinModule(id: "node:fs"): NodeFs } }).process
-  .getBuiltinModule("node:fs");
-
 /** Rewrites one Liteminer 3 setting in its config file, then waits for the game to reload it. */
 async function editLiteminer3Config(ctx: TeaKitTestContext, label: string, next: (value: string) => string) {
   const entry = LITEMINER3_KEYS[label];
   if (!entry) throw new Error(`No Liteminer 3 config key for ${label}`);
-  const summary = await ctx.runtime.summary();
-  // TeaKit runs Fabric in Loom's runs/client and the other loaders in run, relative to the repository.
-  const runDir = summary.loader === "fabric" ? "runs/client" : "run";
-  const path = `${summary.loader}/versions/${summary.minecraftVersion}/${runDir}/config/liteminer-${entry.file}.toml`;
-  const text = nodeFs.readFileSync(path, "utf8");
+  const path = `config/liteminer-${entry.file}.toml`;
+  const text = await ctx.runtime.readGameFile(path);
   const line = new RegExp(`^(\\s*${entry.key}\\s*=\\s*)(.+)$`, "m");
   const match = line.exec(text);
   if (!match) throw new Error(`${path} has no ${entry.key}`);
-  nodeFs.writeFileSync(path, text.replace(line, `$1${next(match[2].trim())}`));
+  await ctx.runtime.writeGameFile(path, text.replace(line, `$1${next(match[2].trim())}`));
   await ctx.runtime.wait(2_000);
 }
 const KEY_ENTER = 257;
