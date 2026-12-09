@@ -22,16 +22,17 @@ public record C2SVeinmineKeybindChange(boolean keybindState, int shape) implemen
     public static final PacketHandler<C2SVeinmineKeybindChange> HANDLER = (packet, context) -> {
         if (context.isServerSide()) {
             context.execute(() -> {
-                if (ServerHandshake.negotiated((ServerPlayer) context.getPlayer())) return;
+                if (!(context.getPlayer() instanceof ServerPlayer serverPlayer)) return;
+                if (ServerHandshake.negotiated(serverPlayer)) return;
                 Liteminer.LOGGER.debug(
                         "Received C2SVeinmineKeybindChange: keybindState={}, shape={}, player={}",
                         packet.keybindState,
                         packet.shape,
-                        context.getPlayer().getName().getString()
+                        serverPlayer.getName().getString()
                 );
 
                 Liteminer.instance.onKeymappingStateChange(
-                        (ServerPlayer) context.getPlayer(),
+                        serverPlayer,
                         packet.keybindState,
                         packet.shape
                 );

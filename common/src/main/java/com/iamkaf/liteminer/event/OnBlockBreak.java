@@ -36,12 +36,12 @@ public class OnBlockBreak {
 
     private static InteractionResult onBlockBreak(Level level, Player player, BlockPos absoluteOrigin, BlockState blockState,
             @Nullable BlockEntity blockEntity) {
-        if (level.isClientSide()) {
+        if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)) {
             return InteractionResult.PASS;
         }
 
-        LiteminerPlayerState playerState = Liteminer.instance.getPlayerState((ServerPlayer) player);
-        if (!playerState.getKeymappingState()) {
+        LiteminerPlayerState playerState = Liteminer.instance.peekPlayerState(serverPlayer);
+        if (playerState == null || !playerState.getKeymappingState()) {
             return InteractionResult.PASS;
         }
 
