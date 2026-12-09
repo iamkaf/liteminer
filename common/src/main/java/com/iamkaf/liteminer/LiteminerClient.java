@@ -78,6 +78,9 @@ public class LiteminerClient {
 
         switch (CONFIG.keyMode()) {
             case HOLD -> {
+                // Hold mode reads the key state. Drop its presses, or a switch to Toggle mode would replay them.
+                while (KEY_MAPPING.consumeClick()) {
+                }
                 var newState = KEY_MAPPING.isDown();
 
                 if (newState == currentState) {
