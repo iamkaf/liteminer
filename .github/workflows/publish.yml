@@ -39,7 +39,7 @@ permissions:
 
 jobs:
   publish:
-    uses: iamkaf/multiloader-conventions/.github/workflows/publish-maven.yml@e77f3555be8838c6c18a52b44ad7ab6c47287b0f
+    uses: iamkaf/multiloader-conventions/.github/workflows/publish-maven.yml@8a3a34def0ce8b3fb7e5e92d497fe0779f298325
     with:
       commit: ${{ inputs.commit }}
       versions: ${{ inputs.versions }}

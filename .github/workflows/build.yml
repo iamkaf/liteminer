@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   build:
-    uses: iamkaf/multiloader-conventions/.github/workflows/mod-build.yml@1857662711182b0303883bfc297076a11a0ffd4f
+    uses: iamkaf/multiloader-conventions/.github/workflows/mod-build.yml@8a3a34def0ce8b3fb7e5e92d497fe0779f298325
     with:
       max-parallel: 20
       teakit-runner: wrapper

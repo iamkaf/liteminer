@@ -36,7 +36,7 @@ permissions:
 
 jobs:
   release:
-    uses: iamkaf/multiloader-conventions/.github/workflows/release-build.yml@e77f3555be8838c6c18a52b44ad7ab6c47287b0f
+    uses: iamkaf/multiloader-conventions/.github/workflows/release-build.yml@8a3a34def0ce8b3fb7e5e92d497fe0779f298325
     with:
       kind: ${{ inputs.kind }}
       commit: ${{ inputs.commit }}
