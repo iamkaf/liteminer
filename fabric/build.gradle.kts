@@ -6,6 +6,18 @@ plugins {
 
 val multiloader = MultiloaderProjectContext.of(project)
 
+// Minecraft 1.21.11 through 26.1.2 still ship Liteminer 3, which stores its config with Forge Config API Port instead
+// of Konfig. Those lines list it as a required dependency, and liteminer3/ replaces the shared files that differ.
+val liteminer3 = "forge-config-api-port" in multiloader.optionalProperty("dependencies.modrinth.required").orEmpty().split(',')
+if (liteminer3) {
+    dependencies {
+        val configuration = if (multiloader.useUnobfuscatedMinecraft()) "implementation" else "modImplementation"
+        add(configuration, multiloader.catalogFor().findLibrary("forgeconfigapiport-fabric").get())
+    }
+    tasks.named<Sync>("stageMergedJavaSources") { from(rootProject.file("liteminer3/fabric/src/main/java")) }
+    tasks.named<Sync>("stageMergedResources") { from(rootProject.file("liteminer3/fabric/src/main/resources")) }
+}
+
 // Forge Config API Port for OPAC at dev runtime on the obfuscated lines. Loom strips the night-config jars it
 // bundles, and C2ME's older bundled copy then wins, so the jar goes into the mods folder whole, like C2ME's.
 val opacFcapRuntime = configurations.create("opacFcapRuntime") { isTransitive = false }
@@ -25,7 +37,8 @@ dependencies {
     val opacRuntime = if (multiloader.useUnobfuscatedMinecraft()) "runtimeOnly" else "modRuntimeOnly"
     multiloader.catalogFor().findLibrary("opac-fabric").ifPresent { opac ->
         addProvider<MinimalExternalModuleDependency, ExternalModuleDependency>(opacRuntime, opac) { isTransitive = false }
-        multiloader.catalogFor().findLibrary("opac-fcap-fabric").ifPresent { fcap ->
+        // Liteminer 3 already brings its own Forge Config API Port.
+        multiloader.catalogFor().findLibrary("opac-fcap-fabric").filter { !liteminer3 }.ifPresent { fcap ->
             if (multiloader.useUnobfuscatedMinecraft()) {
                 addProvider<MinimalExternalModuleDependency, ExternalModuleDependency>("runtimeOnly", fcap) { isTransitive = false }
             } else {

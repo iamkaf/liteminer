@@ -1041,7 +1041,8 @@ describe("Liteminer client rendering", () => {
     }
   });
 
-  test("scales the HUD text", { target: { minecraft: ">=1.19 <26" }, tags: ["hud"] }, async (ctx) => {
+  // HUD scale and color tests read Konfig's own values and color editor, so they stop before the Liteminer 3 lines.
+  test("scales the HUD text", { target: { minecraft: ">=1.19 <1.21.11" }, tags: ["hud"] }, async (ctx) => {
     const area = box({ x: 8, y: 69, z: 0 }, { x: 16, y: 72, z: 6 });
     // The HUD reads its scale from the config every frame it draws, so the values it read show what it drew with.
     const reads = await ctx.spy.method("hud.scale.reads", "com.iamkaf.konfig.impl.v1.config.model.ConfigValueImpl#get");
@@ -1079,7 +1080,7 @@ describe("Liteminer client rendering", () => {
     }
   });
 
-  test("draws highlight lines in the configured colors", { target: { minecraft: ">=1.19 <26" }, tags: ["highlights"] }, async (ctx) => {
+  test("draws highlight lines in the configured colors", { target: { minecraft: ">=1.19 <1.21.11" }, tags: ["highlights"] }, async (ctx) => {
     const area = box({ x: 8, y: 69, z: 0 }, { x: 16, y: 72, z: 6 });
     const render = await watchRendering(ctx);
     let changed = false;
@@ -1456,6 +1457,7 @@ async function toggleRequireCorrectTool(ctx: TeaKitTestContext) {
 }
 
 async function toggleConfigEntry(ctx: TeaKitTestContext, label: string) {
+  if (await isLiteminer3(ctx)) return editLiteminer3Config(ctx, label, (value) => String(value !== "true"));
   await ctx.client.closeMenus();
   await ctx.client.command("/liteminer config");
   let screen = await ctx.client.waitForScreen("Liteminer Configuration", { timeoutMs: 10_000 });
@@ -1471,6 +1473,11 @@ async function toggleConfigEntry(ctx: TeaKitTestContext, label: string) {
 
 /** Opens a two-option Konfig dropdown and moves to the other option. Konfig wraps the selection. */
 async function cycleConfigDropdown(ctx: TeaKitTestContext, label: string) {
+  if (await isLiteminer3(ctx)) {
+    const options = LITEMINER3_OPTIONS[label];
+    if (!options) throw new Error(`No Liteminer 3 options for ${label}`);
+    return editLiteminer3Config(ctx, label, (value) => `"${options.find((option) => `"${option}"` !== value)}"`);
+  }
   await ctx.client.closeMenus();
   await ctx.client.command("/liteminer config");
   let screen = await ctx.client.waitForScreen("Liteminer Configuration", { timeoutMs: 10_000 });
@@ -1487,6 +1494,65 @@ async function cycleConfigDropdown(ctx: TeaKitTestContext, label: string) {
 }
 
 const KEY_DOWN = 264;
+
+/**
+ * Minecraft 1.21.11 through 26.1.2 ship Liteminer 3, which stores its config with Forge Config API Port and has no
+ * Konfig screen. Tests change its settings in the config files, which the game reloads when they change.
+ */
+async function isLiteminer3(ctx: TeaKitTestContext): Promise<boolean> {
+  const version = await minecraftVersion(ctx);
+  return atLeast(version, 1, 21, 11) && !atLeast(version, 26, 2);
+}
+
+const LITEMINER3_KEYS: Record<string, { file: "common" | "client"; key: string }> = {
+  "Allow Vein Mining at Zero Hunger": { file: "common", key: "allow_vein_mining_at_zero_hunger" },
+  "Block Break Limit": { file: "common", key: "block_break_limit" },
+  "Distinguish Grown Crops": { file: "common", key: "distinguish_grown_crops" },
+  "Food Exhaustion": { file: "common", key: "food_exhaustion_enabled" },
+  "Food Exhaustion Amount": { file: "common", key: "food_exhaustion" },
+  "How should blocks drop": { file: "common", key: "drop_mode" },
+  "Increased Harvesting Time": { file: "common", key: "harvest_time_per_block_modifier_enabled" },
+  "Match Deepslate Ore Variants": { file: "common", key: "match_deepslate_ore_variants" },
+  "Prevent Tool Breaking": { file: "common", key: "prevent_tool_breaking" },
+  "Require Correct Tool": { file: "common", key: "require_correct_tool_enabled" },
+  "Key Mode": { file: "client", key: "key_mode" },
+  "Show Block Highlights": { file: "client", key: "show_highlights" },
+  "Show HUD": { file: "client", key: "show_hud" },
+};
+
+const LITEMINER3_OPTIONS: Record<string, string[]> = {
+  "How should blocks drop": ["TOGETHER", "EACH_BLOCK"],
+  "Key Mode": ["HOLD", "TOGGLE"],
+};
+
+const LITEMINER3_RANGES: Record<string, [number, number]> = {
+  "Food Exhaustion Amount": [0, 1],
+};
+
+interface NodeFs {
+  readFileSync(path: string, encoding: "utf8"): string;
+  writeFileSync(path: string, data: string): void;
+}
+
+/** The runner hosts tests in Node, so its file system module is a built-in away. */
+const nodeFs = (globalThis as unknown as { process: { getBuiltinModule(id: "node:fs"): NodeFs } }).process
+  .getBuiltinModule("node:fs");
+
+/** Rewrites one Liteminer 3 setting in its config file, then waits for the game to reload it. */
+async function editLiteminer3Config(ctx: TeaKitTestContext, label: string, next: (value: string) => string) {
+  const entry = LITEMINER3_KEYS[label];
+  if (!entry) throw new Error(`No Liteminer 3 config key for ${label}`);
+  const summary = await ctx.runtime.summary();
+  // TeaKit runs Fabric in Loom's runs/client and the other loaders in run, relative to the repository.
+  const runDir = summary.loader === "fabric" ? "runs/client" : "run";
+  const path = `${summary.loader}/versions/${summary.minecraftVersion}/${runDir}/config/liteminer-${entry.file}.toml`;
+  const text = nodeFs.readFileSync(path, "utf8");
+  const line = new RegExp(`^(\\s*${entry.key}\\s*=\\s*)(.+)$`, "m");
+  const match = line.exec(text);
+  if (!match) throw new Error(`${path} has no ${entry.key}`);
+  nodeFs.writeFileSync(path, text.replace(line, `$1${next(match[2].trim())}`));
+  await ctx.runtime.wait(2_000);
+}
 const KEY_ENTER = 257;
 
 async function scrollToConfigEntry(ctx: TeaKitTestContext, label: string) {
@@ -1718,6 +1784,12 @@ function sliderPoint(row: { x: number; y: number; width: number; height: number 
 
 /** Clicks a Konfig slider at a fraction of its length, then presses arrow keys for fine steps. */
 async function setConfigSlider(ctx: TeaKitTestContext, label: string, fraction: number, arrows: number[] = []) {
+  if (await isLiteminer3(ctx)) {
+    const range = LITEMINER3_RANGES[label];
+    if (!range) throw new Error(`No Liteminer 3 range for ${label}`);
+    // A whole number would read back as an integer, which a decimal setting rejects.
+    return editLiteminer3Config(ctx, label, () => (range[0] + (range[1] - range[0]) * fraction).toFixed(2));
+  }
   const row = await openConfigRow(ctx, label);
   await ctx.client.click(sliderPoint(row, fraction));
   await ctx.runtime.wait(300);
@@ -1735,6 +1807,7 @@ async function setConfigSlider(ctx: TeaKitTestContext, label: string, fraction: 
  * click never reaches the slider, so this is how a test puts a setting back.
  */
 async function setConfigInt(ctx: TeaKitTestContext, label: string, target: number, guess: number) {
+  if (await isLiteminer3(ctx)) return editLiteminer3Config(ctx, label, () => String(target));
   const steps = await ctx.spy.method("config.steps", "com.iamkaf.konfig.impl.v1.client.field.KonfigFieldValues#stepInt");
   const current = async () => {
     const calls = await steps.$calls();

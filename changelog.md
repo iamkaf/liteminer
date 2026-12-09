@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 3.4.3
+
+### Added
+
+- Minecraft 1.21.11 through 26.1.2: Vein mining no longer breaks blocks inside Open Parties and Claims claims you can't break in.
+
+### Fixed
+
+- Forge and NeoForge 1.21.11 through 26.1.2: Increased Harvesting Time now slows vein mining down.
+- Minecraft 1.21.11 through 26.1.2: Turning off Match Deepslate Ore Variants now stops vanilla ores from matching their deepslate variants.
+- Minecraft 1.21.11 through 26.1.2: Block highlights now hide the vanilla block outline.
+
 ## 4.8.1
 
 ### Fixed
