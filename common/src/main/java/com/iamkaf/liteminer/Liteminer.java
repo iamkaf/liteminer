@@ -6,11 +6,6 @@ import com.iamkaf.liteminer.event.Events;
 import com.iamkaf.liteminer.networking.LiteminerNetwork;
 import com.iamkaf.liteminer.api.shape.LiteminerShapes;
 import com.iamkaf.liteminer.shapes.ShapelessWalker;
-import com.iamkaf.konfig.api.v1.ConfigBuilder;
-import com.iamkaf.konfig.api.v1.ConfigHandle;
-import com.iamkaf.konfig.api.v1.ConfigScope;
-import com.iamkaf.konfig.api.v1.Konfig;
-import com.iamkaf.konfig.api.v1.SyncMode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -24,35 +19,8 @@ import java.util.UUID;
 public final class Liteminer {
     public static final String MOD_ID = Constants.MOD_ID;
     public static final Logger LOGGER = Constants.LOG;
-    public static final LiteminerConfig CONFIG;
-    public static final ConfigHandle CONFIG_HANDLE;
+    public static final LiteminerConfig CONFIG = LiteminerConfig.create();
     public static Liteminer instance;
-
-    static {
-        ConfigBuilder builder = Konfig.builder(MOD_ID, "common")
-                .scope(ConfigScope.COMMON)
-                .syncMode(SyncMode.LOGIN_AND_RELOAD)
-                .fileName("liteminer-common.toml")
-                .schemaVersion(1)
-                .migrate(0, context -> {
-                    context.rename("prevent_tool_breaking", "safety.prevent_tool_breaking");
-                    context.rename("require_correct_tool_enabled", "safety.require_correct_tool_enabled");
-                    context.rename("block_break_limit", "limits.block_break_limit");
-                    context.rename("harvest_time_per_block_modifier_enabled", "harvest.harvest_time_per_block_modifier_enabled");
-                    context.rename("harvest_time_per_block_modifier", "harvest.harvest_time_per_block_modifier");
-                    context.rename("food_exhaustion_enabled", "harvest.food_exhaustion_enabled");
-                    context.rename("food_exhaustion", "harvest.food_exhaustion");
-                    context.rename("distinguish_grown_crops", "matching.distinguish_grown_crops");
-                    context.rename("match_deepslate_ore_variants", "matching.match_deepslate_ore_variants");
-                })
-                .comment("Common Liteminer settings synced from the server when multiplayer policy requires it.")
-                .info(info -> info
-                        .headerKey("liteminer.config.info.common.header")
-                        .inlineTextKey("liteminer.config.info.common.text")
-                        .urlKey("liteminer.config.info.report_issue", "https://github.com/iamkaf/liteminer"));
-        CONFIG = new LiteminerConfig(builder);
-        CONFIG_HANDLE = builder.build();
-    }
 
     public Map<UUID, LiteminerPlayerState> playerStateMap = new HashMap<>();
 

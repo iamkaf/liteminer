@@ -4,19 +4,11 @@ import com.iamkaf.amber.api.event.v1.events.common.client.ClientCommandEvents;
 import com.iamkaf.amber.api.event.v1.events.common.client.ClientTickEvents;
 import com.iamkaf.amber.api.event.v1.events.common.client.InputEvents;
 import com.iamkaf.amber.api.registry.v1.KeybindHelper;
-import com.iamkaf.konfig.api.v1.ConfigBuilder;
-import com.iamkaf.konfig.api.v1.ConfigHandle;
-import com.iamkaf.konfig.api.v1.ConfigMigrationContext;
-import com.iamkaf.konfig.api.v1.ConfigScope;
-import com.iamkaf.konfig.api.v1.Konfig;
-import com.iamkaf.konfig.api.v1.KonfigClientScreens;
-import com.iamkaf.konfig.api.v1.SyncMode;
 import com.iamkaf.liteminer.api.shape.LiteminerShape;
 import com.iamkaf.liteminer.api.shape.LiteminerShapes;
 import com.iamkaf.liteminer.compat.BlockOutlines;
 import com.iamkaf.liteminer.compat.HudCompat;
 import com.iamkaf.liteminer.compat.KeyMappings;
-import com.iamkaf.liteminer.compat.Screens;
 import com.iamkaf.liteminer.config.LiteminerClientConfig;
 import com.iamkaf.liteminer.networking.C2SVeinmineKeybindChange;
 import com.iamkaf.liteminer.networking.LiteminerNetwork;
@@ -40,82 +32,12 @@ public class LiteminerClient {
     public static final int PACKET_DELAY = 125;
     public static final KeyMapping KEY_MAPPING =
             KeyMappings.graveAccent("key.liteminer.veinmine", Constants.resource(Constants.MOD_ID));
-    public static final LiteminerClientConfig CONFIG;
-    public static final ConfigHandle CONFIG_HANDLE;
+    public static final LiteminerClientConfig CONFIG = LiteminerClientConfig.create();
     public static HashSet<BlockPos> selectedBlocks = new HashSet<>();
     public static Cycler<LiteminerShape> shapes = new Cycler<>(LiteminerShapes.all());
     private static boolean currentState = false;
     private static long lastChange = System.currentTimeMillis();
     private static boolean pendingConfigScreenOpen;
-
-    static {
-        ConfigBuilder builder = Konfig.builder(Constants.MOD_ID, "client")
-                .scope(ConfigScope.CLIENT)
-                .syncMode(SyncMode.NONE)
-                .fileName("liteminer-client.toml")
-                .schemaVersion(1)
-                .migrate(0, context -> {
-                    context.rename("key_mode", "controls.key_mode");
-                    context.rename("show_hud", "hud.show_hud");
-                    context.rename("hud_scale", "hud.hud_scale");
-                    context.rename("show_highlights", "highlights.show_highlights");
-                    context.remove("highlight_color_transition");
-                    context.rename("highlight_foreground_line_color", "highlights.highlight_foreground_line_color");
-                    context.rename("highlight_see_through_line_color", "highlights.highlight_see_through_line_color");
-                    context.remove("highlights.highlight_color_transition");
-                    migrateLineColor(context, "highlights.highlight_foreground_line_color", "#F9FFFE");
-                    migrateLineColor(context, "highlights.highlight_see_through_line_color", "#169C9C");
-                })
-                .comment("Client-only Liteminer settings for controls, HUD, and rendering.")
-                .info(info -> info
-                        .headerKey("liteminer.config.info.client.header")
-                        .inlineTextKey("liteminer.config.info.client.text")
-                        .urlKey("liteminer.config.info.report_issue", "https://github.com/iamkaf/liteminer"));
-        CONFIG = new LiteminerClientConfig(builder);
-        CONFIG_HANDLE = builder.build();
-    }
-
-    private static void migrateLineColor(ConfigMigrationContext context, String path, String fallback) {
-        String value;
-        try {
-            value = context.string(path);
-        } catch (RuntimeException ignored) {
-            context.set(path, fallback);
-            return;
-        }
-
-        if (value == null) {
-            return;
-        }
-        context.set(path, lineColorToHex(value, fallback));
-    }
-
-    private static String lineColorToHex(String value, String fallback) {
-        String normalized = value.trim();
-        if (normalized.startsWith("#") || normalized.regionMatches(true, 0, "0x", 0, 2)) {
-            return normalized;
-        }
-
-        return switch (normalized.toUpperCase().replace('-', '_').replace(' ', '_')) {
-            case "WHITE" -> "#F9FFFE";
-            case "ORANGE" -> "#F9801D";
-            case "MAGENTA" -> "#C74EBD";
-            case "LIGHT_BLUE" -> "#3AB3DA";
-            case "YELLOW" -> "#FED83D";
-            case "LIME" -> "#80C71F";
-            case "PINK" -> "#F38BAA";
-            case "GRAY" -> "#474F52";
-            case "LIGHT_GRAY" -> "#9D9D97";
-            case "CYAN" -> "#169C9C";
-            case "PURPLE" -> "#8932B8";
-            case "BLUE" -> "#3C44AA";
-            case "BROWN" -> "#835432";
-            case "GREEN" -> "#5E7C16";
-            case "RED" -> "#B02E26";
-            case "BLACK" -> "#1D1D21";
-            default -> fallback;
-        };
-    }
 
     public static void init() {
         com.iamkaf.liteminer.networking.ClientLiteminerDoctor.initialize();
@@ -213,7 +135,7 @@ public class LiteminerClient {
         }
 
         pendingConfigScreenOpen = false;
-        Screens.openOverCurrent(parent -> KonfigClientScreens.create(Constants.MOD_ID, parent));
+        LiteminerClientConfig.openScreen();
     }
 
     private static int openConfigCommand() {

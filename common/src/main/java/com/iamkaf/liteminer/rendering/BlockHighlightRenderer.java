@@ -86,9 +86,9 @@ public class BlockHighlightRenderer {
         );
 
         int seeThroughColor = ClientHandshake.highlightColor(
-                withAlpha(LiteminerClient.CONFIG.highlightSeeThroughLineColor.get(), 0x4B));
+                withAlpha(LiteminerClient.CONFIG.highlightSeeThroughLineColor(), 0x4B));
         int solidColor = ClientHandshake.highlightColor(
-                withAlpha(LiteminerClient.CONFIG.highlightForegroundLineColor.get(), 0xFF));
+                withAlpha(LiteminerClient.CONFIG.highlightForegroundLineColor(), 0xFF));
         sink.draw(linesToRender, seeThroughColor, solidColor);
 
         poseStack.popPose();

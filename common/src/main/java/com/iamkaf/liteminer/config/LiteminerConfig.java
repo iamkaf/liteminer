@@ -1,8 +1,16 @@
 package com.iamkaf.liteminer.config;
 
 import com.iamkaf.konfig.api.v1.ConfigBuilder;
+import com.iamkaf.konfig.api.v1.ConfigScope;
 import com.iamkaf.konfig.api.v1.ConfigValue;
+import com.iamkaf.konfig.api.v1.Konfig;
+import com.iamkaf.konfig.api.v1.SyncMode;
+import com.iamkaf.liteminer.Constants;
 
+/**
+ * Common settings, stored with Konfig. Lines that still ship Liteminer 3 replace this class with the Forge Config API
+ * Port one in {@code liteminer3/}.
+ */
 public final class LiteminerConfig {
     public final ConfigValue<Boolean> requireCorrectToolEnabled;
     public final ConfigValue<Boolean> preventToolBreaking;
@@ -16,7 +24,35 @@ public final class LiteminerConfig {
     public final ConfigValue<Boolean> matchDeepslateOreVariants;
     public final ConfigValue<String> dropMode;
 
-    public LiteminerConfig(ConfigBuilder builder) {
+    /** Builds the common config and registers it with Konfig. */
+    public static LiteminerConfig create() {
+        ConfigBuilder builder = Konfig.builder(Constants.MOD_ID, "common")
+                .scope(ConfigScope.COMMON)
+                .syncMode(SyncMode.LOGIN_AND_RELOAD)
+                .fileName("liteminer-common.toml")
+                .schemaVersion(1)
+                .migrate(0, context -> {
+                    context.rename("prevent_tool_breaking", "safety.prevent_tool_breaking");
+                    context.rename("require_correct_tool_enabled", "safety.require_correct_tool_enabled");
+                    context.rename("block_break_limit", "limits.block_break_limit");
+                    context.rename("harvest_time_per_block_modifier_enabled", "harvest.harvest_time_per_block_modifier_enabled");
+                    context.rename("harvest_time_per_block_modifier", "harvest.harvest_time_per_block_modifier");
+                    context.rename("food_exhaustion_enabled", "harvest.food_exhaustion_enabled");
+                    context.rename("food_exhaustion", "harvest.food_exhaustion");
+                    context.rename("distinguish_grown_crops", "matching.distinguish_grown_crops");
+                    context.rename("match_deepslate_ore_variants", "matching.match_deepslate_ore_variants");
+                })
+                .comment("Common Liteminer settings synced from the server when multiplayer policy requires it.")
+                .info(info -> info
+                        .headerKey("liteminer.config.info.common.header")
+                        .inlineTextKey("liteminer.config.info.common.text")
+                        .urlKey("liteminer.config.info.report_issue", "https://github.com/iamkaf/liteminer"));
+        LiteminerConfig config = new LiteminerConfig(builder);
+        builder.build();
+        return config;
+    }
+
+    private LiteminerConfig(ConfigBuilder builder) {
         builder.push("safety")
                 .categoryComment("Safety checks that prevent vein mining from doing something destructive or unintended.")
                 .categoryInfo(info -> info
