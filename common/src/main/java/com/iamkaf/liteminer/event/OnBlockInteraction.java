@@ -48,9 +48,9 @@ public class OnBlockInteraction {
             return null;
         }
 
-        LiteminerPlayerState playerState = Liteminer.instance.getPlayerState(serverPlayer);
+        LiteminerPlayerState playerState = Liteminer.instance.peekPlayerState(serverPlayer);
 
-        if (!playerState.getKeymappingState()) {
+        if (playerState == null || !playerState.getKeymappingState()) {
             return null;
         }
 

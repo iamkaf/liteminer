@@ -25,7 +25,8 @@ public final class LiteminerApi {
      * @return {@code true} when Liteminer will process compatible break/interact events for this player
      */
     public static boolean isVeinmining(ServerPlayer player) {
-        return state(player).getKeymappingState();
+        LiteminerPlayerState state = Liteminer.instance.peekPlayerState(player);
+        return state != null && state.getKeymappingState();
     }
 
     /**
@@ -35,7 +36,8 @@ public final class LiteminerApi {
      * @return the selected shape index in {@link LiteminerShapes#all()}
      */
     public static int getSelectedShapeIndex(ServerPlayer player) {
-        return state(player).getShape();
+        LiteminerPlayerState state = Liteminer.instance.peekPlayerState(player);
+        return state == null ? 0 : state.getShape();
     }
 
     /**

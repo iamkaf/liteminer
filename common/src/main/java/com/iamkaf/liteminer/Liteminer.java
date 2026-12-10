@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 import java.util.HashMap;
@@ -66,6 +67,11 @@ public final class Liteminer {
         return playerStateMap.computeIfAbsent(player.getUUID(), LiteminerPlayerState::new);
     }
 
+    /** Reads the player's state without creating one, so lookups don't keep state for players who never vein mine. */
+    public @Nullable LiteminerPlayerState peekPlayerState(ServerPlayer player) {
+        return playerStateMap.get(player.getUUID());
+    }
+
     public void onKeymappingStateChange(ServerPlayer player, boolean keybindState, int shape) {
         var playerState = getPlayerState(player);
         playerState.setKeymappingState(keybindState);
@@ -87,8 +93,8 @@ public final class Liteminer {
         /*Level level = player.level;
         *///?}
         if (!level.isClientSide()) {
-            LiteminerPlayerState playerState = instance.getPlayerState((ServerPlayer) player);
-            if (playerState.getKeymappingState()) {
+            LiteminerPlayerState playerState = instance.peekPlayerState((ServerPlayer) player);
+            if (playerState != null && playerState.getKeymappingState()) {
                 return speed * getScaledBreakSpeedModifier(getSelectedBlockCount(level, player, playerState.getShape()));
             }
         } else if (LiteminerClient.isVeinMining()) {

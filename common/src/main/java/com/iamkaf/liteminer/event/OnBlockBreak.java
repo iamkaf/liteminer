@@ -40,8 +40,8 @@ public class OnBlockBreak {
             return InteractionResult.PASS;
         }
 
-        LiteminerPlayerState playerState = Liteminer.instance.getPlayerState((ServerPlayer) player);
-        if (!playerState.getKeymappingState()) {
+        LiteminerPlayerState playerState = Liteminer.instance.peekPlayerState((ServerPlayer) player);
+        if (playerState == null || !playerState.getKeymappingState()) {
             return InteractionResult.PASS;
         }
 
