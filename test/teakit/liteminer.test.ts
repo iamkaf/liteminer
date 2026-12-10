@@ -154,9 +154,9 @@ describe("Liteminer vein mining", () => {
       correctToolToggled = true;
       await setShape(ctx, 0);
       await ctx.player.reset({ gameMode: "survival", inventory: "clear" });
-      await ctx.player.teleport({ x: 111, y: 70, z: 0 });
       await ctx.world.clear(area.min, area.max);
       await ctx.world.fill({ x: 108, y: 69, z: 0 }, { x: 114, y: 69, z: 6 }, "minecraft:dirt");
+      await ctx.player.teleport({ x: 111, y: 70, z: 0 });
 
       await ctx.player.give("minecraft:golden_pickaxe");
       await ctx.player.inventory().selectHotbar(0);
@@ -1334,10 +1334,10 @@ async function mineOreLineAndFindFarDrop(ctx: TeaKitTestContext): Promise<Vec3> 
     await ctx.client.keyState(96, false);
     await setShape(ctx, 0);
     await ctx.player.reset({ gameMode: "survival", inventory: "clear" });
-    await ctx.player.teleport({ x: 100, y: 70, z: -1 });
     await removeEntities(ctx, origin, 16, "minecraft:item");
     await ctx.world.clear(area.min, area.max);
     await ctx.world.fill({ x: 98, y: 69, z: -2 }, { x: 102, y: 69, z: 11 }, "minecraft:stone");
+    await ctx.player.teleport({ x: 100, y: 70, z: -1 });
     await ctx.player.give("minecraft:netherite_pickaxe");
     await ctx.player.inventory().selectHotbar(0);
     await ctx.commands.assert("/enchant @s minecraft:silk_touch 1");
