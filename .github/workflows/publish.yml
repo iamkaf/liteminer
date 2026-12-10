@@ -23,6 +23,10 @@ on:
         required: false
         type: boolean
         default: true
+      selection:
+        description: Each Minecraft version with its own loaders, such as 1.20.1:forge,1.21.1:common+fabric+neoforge. Replaces versions, loaders, and common.
+        required: false
+        type: string
       build-id:
         description: Identifier the build host knows this run by. Leave blank by hand.
         required: false
@@ -39,9 +43,10 @@ permissions:
 
 jobs:
   publish:
-    uses: iamkaf/multiloader-conventions/.github/workflows/publish-maven.yml@8a3a34def0ce8b3fb7e5e92d497fe0779f298325
+    uses: iamkaf/multiloader-conventions/.github/workflows/publish-maven.yml@886a4dcf08dfe8a6e425b342aea36150e636bccd
     with:
       commit: ${{ inputs.commit }}
       versions: ${{ inputs.versions }}
       loaders: ${{ inputs.loaders }}
       common: ${{ inputs.common }}
+      selection: ${{ inputs.selection }}
