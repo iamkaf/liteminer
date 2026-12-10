@@ -36,6 +36,7 @@ liteminer/
 | --- | --- |
 | 1.18.2, 1.19.4, 1.20.1, 1.20.4, 1.21 | Fabric, Forge |
 | 1.21.1, 1.21.4 - 1.21.11, 26.1, 26.1.1, 26.1.2, 26.2, 26.3 | Fabric, Forge, NeoForge |
+| 26.4 | Fabric, NeoForge |
 
 ## 🛠️ Building
 
