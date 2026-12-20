@@ -1,0 +1,39 @@
+name: Compatibility check
+
+# Builds and tests one Minecraft version against newer dependency versions than the catalog pins.
+# The run name carries the check id so each dispatch can be found again.
+run-name: Compatibility check ${{ inputs.check-id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      minecraft:
+        description: Minecraft version from versions/<version>.
+        required: true
+        type: string
+      loaders:
+        description: Comma-separated loaders to check.
+        required: true
+        type: string
+      overrides:
+        description: Comma-separated catalog versions, such as forge=26.4-67.0.8. Leave blank for the pinned versions.
+        required: false
+        type: string
+      check-id:
+        description: Check identifier.
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  # The build cache trades GitHub's OIDC token for its own.
+  id-token: write
+
+jobs:
+  compat:
+    uses: iamkaf/multiloader-conventions/.github/workflows/compat-check.yml@9ff8c690c6c3fa4f42d4efa798eb292eccefca43
+    with:
+      minecraft: ${{ inputs.minecraft }}
+      loaders: ${{ inputs.loaders }}
+      overrides: ${{ inputs.overrides }}
+      teakit-runner: wrapper
