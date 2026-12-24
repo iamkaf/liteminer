@@ -572,7 +572,8 @@ describe("Liteminer vein mining", () => {
       await waitForAir(ctx, [origin, ...ores.map((ore) => ore.pos)], 5_000);
       await ctx.player.inventory().waitForItemAbsent("minecraft:diamond_pickaxe", { timeout: "1s" });
 
-      await ctx.player.teleport({ x: 190.5, y: 70, z: 2.5 });
+      // Drops scatter, sometimes past the player's reach, so bring them to the player before counting.
+      await ctx.commands.run("/tp @e[type=minecraft:item,distance=..8] @s");
       await expect(() => countInInventory(ctx, "minecraft:coal")).toEventuallyEqual(2, { timeout: 5_000, interval: 100 });
     } finally {
       if (toolBreakingAllowed) await toggleConfigEntry(ctx, "Prevent Tool Breaking");
