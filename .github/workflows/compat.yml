@@ -31,7 +31,7 @@ permissions:
 
 jobs:
   compat:
-    uses: iamkaf/multiloader-conventions/.github/workflows/compat-check.yml@9ff8c690c6c3fa4f42d4efa798eb292eccefca43
+    uses: iamkaf/multiloader-conventions/.github/workflows/compat-check.yml@82848b2be03f27a11079cb93fd014549d6010d96
     with:
       minecraft: ${{ inputs.minecraft }}
       loaders: ${{ inputs.loaders }}
